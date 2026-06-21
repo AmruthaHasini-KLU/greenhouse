@@ -7,23 +7,24 @@ import { cookies } from "next/headers";
  * cookies (handled by @supabase/ssr) so the session token never needs to
  * touch client-side JavaScript or localStorage.
  *
- * Like the browser client, this uses the public anon key. Row Level
- * Security policies (supabase/schema.sql) are what actually restrict data
- * access per-user — this client carries the signed-in user's identity via
- * their session cookie, it does not bypass RLS.
+ * Like the browser client, this uses the public *publishable* key, never
+ * the secret key. Row Level Security policies (supabase/schema.sql) are
+ * what actually restrict data access per-user — this client carries the
+ * signed-in user's identity via their session cookie, it does not bypass
+ * RLS.
  */
 export function createClient() {
   const cookieStore = cookies();
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-  if (!url || !anonKey) {
+  if (!url || !publishableKey) {
     throw new Error(
-      "Missing Supabase environment variables. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY (see .env.example)."
+      "Missing Supabase environment variables. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (see .env.example)."
     );
   }
 
-  return createServerClient(url, anonKey, {
+  return createServerClient(url, publishableKey, {
     cookies: {
       get(name: string) {
         return cookieStore.get(name)?.value;

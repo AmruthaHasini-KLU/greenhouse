@@ -19,6 +19,28 @@
 
 export const EMISSION_FACTORS_VERSION = "2026.1";
 
+/**
+ * Social cost of carbon, in INR per kg CO2e.
+ *
+ * Used to translate an abstract CO2e number into a rupee figure that's
+ * intuitively meaningful, so a user can see "this trip cost ₹4.30 in
+ * carbon damage" alongside "0.86 kg CO2e".
+ *
+ * Reference point: ~₹2,500 per tonne CO2e (≈ $30/tonne USD), broadly in
+ * line with World Bank carbon pricing dashboard figures and the range
+ * discussed for India's emerging Carbon Credit Trading Scheme (CCTS)
+ * floor price. This is a planning estimate, not an official government
+ * figure — kept as a single named constant so it is easy to audit,
+ * cite, or replace if a more authoritative India-specific number
+ * becomes available.
+ */
+export const SOCIAL_COST_OF_CARBON_INR_PER_KG = 2.5;
+
+/** Converts a kg CO2e amount into its INR social-cost equivalent. */
+export function toInr(co2eKg: number): number {
+  return Math.round(co2eKg * SOCIAL_COST_OF_CARBON_INR_PER_KG * 100) / 100;
+}
+
 export type ActivityCategory = "transport" | "food" | "energy" | "shopping";
 
 export type TransportMode =
@@ -74,12 +96,21 @@ export const FOOD_FACTORS: Record<FoodType, number> = {
 /** kg CO2e per kWh, average grid intensity. */
 export const ENERGY_FACTOR_PER_KWH = 0.42;
 
-/** kg CO2e per currency unit spent (USD-equivalent), by shopping category. */
+/**
+ * kg CO2e per rupee spent (INR), by shopping category.
+ *
+ * Derived from EPA WARM USD-per-category factors, converted to an
+ * INR basis (rough USD→INR purchasing-power scaling, ~83x nominal rate
+ * adjusted down for relative price levels) so a ₹2,000 clothing purchase
+ * lands in a believable range rather than the unscaled USD figure.
+ * This is a planning-grade estimate for relative comparison between
+ * categories, not an audited national figure.
+ */
 export const SHOPPING_FACTORS: Record<ShoppingCategory, number> = {
-  clothing: 0.6,
-  electronics: 0.85,
-  furniture: 0.45,
-  general_goods: 0.35
+  clothing: 0.018,
+  electronics: 0.026,
+  furniture: 0.014,
+  general_goods: 0.011
 };
 
 export interface TransportActivityInput {
